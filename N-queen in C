@@ -1,0 +1,85 @@
+
+char*** result;
+int* colSize;
+int count;
+int n;
+
+char** board;
+int cols[10], diag1[20], diag2[20];
+
+void saveBoard() {
+    char** temp = (char**)malloc(n * sizeof(char*));
+
+    for (int i = 0; i < n; i++) {
+        temp[i] = (char*)malloc((n + 1) * sizeof(char));
+        strcpy(temp[i], board[i]);
+    }
+
+    result[count] = temp;
+    colSize[count] = n;
+    count++;
+}
+
+void solve(int row) {
+    if (row == n) {
+        saveBoard();
+        return;
+    }
+
+    for (int c = 0; c < n; c++) {
+        int d1 = row - c + n - 1;
+        int d2 = row + c;
+
+        if (cols[c] || diag1[d1] || diag2[d2])
+            continue;
+
+        board[row][c] = 'Q';
+
+        cols[c] = 1;
+        diag1[d1] = 1;
+        diag2[d2] = 1;
+
+        solve(row + 1);
+
+        board[row][c] = '.';
+
+        cols[c] = 0;
+        diag1[d1] = 0;
+        diag2[d2] = 0;
+    }
+}
+
+char*** solveNQueens(int N, int* returnSize, int** returnColumnSizes) {
+    n = N;
+    count = 0;
+
+    result = (char***)malloc(1000 * sizeof(char**));
+    colSize = (int*)malloc(1000 * sizeof(int));
+
+    board = (char**)malloc(n * sizeof(char*));
+
+    for (int i = 0; i < n; i++) {
+        board[i] = (char*)malloc((n + 1) * sizeof(char));
+
+        for (int j = 0; j < n; j++)
+            board[i][j] = '.';
+
+        board[i][n] = '\0';
+    }
+
+    memset(cols, 0, sizeof(cols));
+    memset(diag1, 0, sizeof(diag1));
+    memset(diag2, 0, sizeof(diag2));
+
+    solve(0);
+
+    *returnSize = count;
+    *returnColumnSizes = colSize;
+
+    for (int i = 0; i < n; i++)
+        free(board[i]);
+
+    free(board);
+
+    return result;
+}
